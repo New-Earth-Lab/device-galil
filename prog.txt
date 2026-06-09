@@ -1,0 +1,79 @@
+' DMC-4080 controller with AMP-43140 linear
+' amp 1 (ABCD): AMP-43140 linear servo drive
+' amp 2 (EFGH): AMP-43140 linear servo drive
+'
+' Newport TRA-12CC actuator, 12mm range
+' 12V DC servo
+' 64 counts/rev 32768 count/mm load encoder
+' 0.4mm/s maximum speed, 10mm/s/s max acceleration (acceleration not specified)
+'
+#AUTO
+MG "Initializing...";
+MO ;                'turn motors off
+OE 1,1,1,1,1,1;     'motor shut off by position error, amplifier error or abort
+MT 1,1,1,1,1,1;     'set motor type: ABCDEFGH=linear
+BR 1,1,1,1,1,1;     'set axes to brush-type servo
+'
+CN 1,1,1,0,0;       'set limit switch and home switch polarity - active high
+LD ,,,,,,3,3;       'disable unconnected limit switches
+CE 2,2,2,2,2,2;     'set encoders to reversed quadrature
+'
+AF 0,0,0,0,0,0;     'set encoder feedback to digital
+'
+eres= 32768;        'counts/mm
+spmax= 0.4*eres;    'max speed in counts/s
+acmax= 10*eres;     'max acceleration in counts/s/s
+'
+TL 0.75,0.75,0.75,0.75,0.75,0.75;      'set average torque limit
+TK 1.5,1.5,1.5,1.5,1.5,1.5;            'set peak torque limit 
+ER 1000,1000,1000,1000,1000,1000;      'set position error limit
+'
+sprun= 0.5*spmax;                      'default speed for run
+sphome= 0.1*spmax;                     'default speed for home
+SP sprun,sprun,sprun,sprun,sprun,sprun; 'set speed
+'set homing velocity (for index search)
+HV sphome,sphome,sphome,sphome,sphome;
+acrun= 0.5*acmax;                      'default acceleration
+dcrun= 0.5*acmax;                      'default deceleration
+sdlimit= acmax;                        'limit switch deceleration
+AC acrun,acrun,acrun,acrun,acrun,acrun;     'set acceleration
+DC dcrun,dcrun,dcrun,dcrun,dcrun,dcrun;     'set deceleration
+'set deceleration on lim sw
+SD sdlimit,sdlimit,sdlimit,sdlimit,sdlimit,sdlimit
+IT 0.05,0.05,0.05,0.05,0.05,0.05;     'smoothing function
+'
+KP 208,208,208,208,208,208;
+KI 2,2,2,2,2,2;
+KD 2906,2906,2906,2906,2906,2906;
+'
+EN;                 'end program
+'
+#LIMSWI
+'Set Position to zero if set
+IF (_LRA = 0);
+AMA;                'after ST complete
+DPA= 0;
+ENDIF;
+IF (_LRB = 0);
+AMB;                'after ST complete
+DPB= 0;
+ENDIF;
+IF (_LRC = 0);
+AMC;                'after ST complete
+DPC= 0;
+ENDIF;
+IF (_LRD = 0);
+AMD;                'after ST complete
+DPD= 0;
+ENDIF;
+IF (_LRE = 0);
+AME;                'after ST complete
+DPE= 0;
+ENDIF;
+IF (_LRF = 0);
+AMF;                'after ST complete
+DPF= 0;
+ENDIF;
+RE1;
+'
+BP; 'burn program

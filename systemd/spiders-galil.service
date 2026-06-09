@@ -1,0 +1,35 @@
+[Unit]
+Description=Galil Control Service
+Requires=spiders-aeronmd.service
+
+[Service]
+User=rtc
+Slice=rtc.slice
+UMask=0000
+Type=notify
+WorkingDirectory=/opt/spiders/bin
+
+Environment=SUB_CONTROL_URI='aeron:ipc'
+Environment=SUB_CONTROL_STREAM=1901
+Environment=PUB_STATUS_URI='aeron:ipc'
+Environment=PUB_STATUS_STREAM=1902
+Environment=JULIA_PROJECT=/opt/spiders/device-galil/
+Environment=JULIA_NUM_THREADS=1
+Environment=OPENBLAS_NUM_THREADS=1
+ExecStart=/opt/julia/bin/julia  -e "using GalilService; GalilService.main(ARGS)"
+# Push default Galil config values from spiderman-config.toml over the control stream (1901),
+# then connect. 'address' is the only event-field; it must be set before Connect, so we send
+# both in one atomic, ordered message.
+#
+# The leading '-' is REQUIRED: spidersmsg subscribes on stream+1 (1902, the status stream) and
+# waits up to 2.5s for one ACK fragment per event, exiting 1 if they don't arrive. Without the
+# '-', systemd would treat that non-zero exit as a failed ExecStartPost and SIGTERM the service.
+# These events are best-effort, so we ignore spidersmsg's exit status.
+ExecStartPost=-/opt/spiders/bin/spidersmsg --dir /dev/shm/aeron-rtc/ --stream 1901 --event address=10.200.0.130 --event Connect
+NotifyAccess=all
+AllowedCPUs=28
+CPUAffinity=28
+
+
+[Install]
+WantedBy=multi-user.target

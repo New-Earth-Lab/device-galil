@@ -1,0 +1,22 @@
+name = "GalilService"
+uuid = "35db6616-cea1-4691-8e99-7c12eb4afa66"
+
+[deps]
+Aeron = "42ac8a32-990f-4d8c-aece-52d731103226"
+Gclib = "34b9e73c-8a29-4cd8-bcc0-ee7fe2217527"
+Hsm = "8e6e8f70-f28c-415d-b881-3282d03f8261"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+RTCBlock = "7cdd706b-019a-4a3b-a434-76f5582fd181"
+SimpleBinaryEncoding = "165d4630-7e21-4626-b3c2-016fbf5108c4"
+SpidersMessageEncoding = "25d647a0-ef7d-4da3-8ba8-11abaa3d526c"
+StaticStrings = "4db0a0c5-418a-4e1d-8806-cb305fe13294"
+
+[compat]
+Aeron = "2.0.0"
+Gclib = "0.1.5"
+Hsm = "0.2.1"
+LinearAlgebra = "1.11.0"
+RTCBlock = "0.1.0"
+SimpleBinaryEncoding = "3.0.0"
+SpidersMessageEncoding = "3.1.2"
+StaticStrings = "0.2.6"
